@@ -1257,7 +1257,7 @@ wheels = [
 
 [[package]]
 name = "rnapolis"
-version = "0.18.0"
+version = "0.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "appdirs" },
@@ -1278,9 +1278,9 @@ dependencies = [
     { name = "tqdm" },
     { name = "viennarna" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2b/e6/6be4da81c4f363ab8a5fcf711bb4f2cff83b335ad2e276ceddf5e0a0c78f/rnapolis-0.18.0.tar.gz", hash = "sha256:1067861ef647e1bd1ad55b488594eb033fc3834e70f78ce69c85ba3b0fedcc34", size = 740343, upload-time = "2026-11-26T14:25:28.869Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/35/67/0cceb3fb69c7ee2575a560176c692e6cc419da7f04a4eed4d7c816e1964e/rnapolis-0.20.0.tar.gz", hash = "sha256:28ffd341575cd658e94bac03a8939e869c611ceede10b24ef9045668611dacba", size = 752555, upload-time = "2026-12-08T08:10:33.526Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/55/8640747745d68d17a46f2a4f2d319a5a25e23d02712bcb8f89e1261903d1/rnapolis-0.18.0-py3-none-any.whl", hash = "sha256:355de919e31249ba3b23e9efb0054141fc7eff95ad967d3a4f788e853f434000", size = 756829, upload-time = "2026-11-26T14:25:27.495Z" },
+    { url = "https://files.pythonhosted.org/packages/22/ec/dfaa3b0d27370f2d57cadbc11941d25a960a35003b7318071245cdb7325f/rnapolis-0.20.0-py3-none-any.whl", hash = "sha256:cf358474f267343d2cc49bad86be5be9639b4cc89a41990b9b76f4d177bc81e6", size = 769626, upload-time = "2026-12-08T08:10:32.092Z" },
 ]
 
 [[package]]
