@@ -431,6 +431,10 @@ def convert_quadruplex_dot_bracket(analysis: Analysis) -> QuadruplexDotBracketDT
         for quadruplex in helix.quadruplexes:
             for loop in quadruplex.loops:
                 for nt in loop.nucleotides:
+                    # Modelled residues without a nucleobase are counted in
+                    # loop lengths but have no position in BpSeq/dot-bracket.
+                    if nt not in mapping:
+                        continue
                     loop_line[mapping[nt]] = (
                         "d"
                         if loop.loop_type == LoopType.diagonal
@@ -447,11 +451,13 @@ def convert_quadruplex_dot_bracket(analysis: Analysis) -> QuadruplexDotBracketDT
             # mark bulges
             for bulge in quadruplex.bulges:
                 for nt in bulge.nucleotides:
-                    loop_line[mapping[nt]] = "b"
+                    if nt in mapping:
+                        loop_line[mapping[nt]] = "b"
             # mark snapbacks
             for snapback in quadruplex.snapbacks:
                 for nt in snapback.nucleotides:
-                    loop_line[mapping[nt]] = "s"
+                    if nt in mapping:
+                        loop_line[mapping[nt]] = "s"
 
     return QuadruplexDotBracketDTO(
         sequence,
