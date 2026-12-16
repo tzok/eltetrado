@@ -165,12 +165,12 @@ def test_6fc9_path_is_serialized():
     assert dto.helices[0].quadruplexes[0].path == [
         "A1",
         "B1",
-        "B2",
-        "A2",
-        "A3",
-        "B3",
         "B4",
         "A4",
+        "A3",
+        "B3",
+        "B2",
+        "A2",
     ]
 
 

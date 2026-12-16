@@ -232,6 +232,32 @@ def normalize_vector(vector: numpy.ndarray) -> numpy.ndarray:
     return vector / norm
 
 
+def is_polymer_nucleotide(residue: Residue3D) -> bool:
+    """Whether a residue is a nucleotide in the polymer chain.
+
+    ``Residue3D.is_nucleotide`` requires a complete nucleobase.  A modelled
+    sugar-phosphate residue with an unresolved base still occupies a position
+    in the chain and must count as a loop/bulge nucleotide (DSSR does so too).
+    """
+    if getattr(residue, "is_nucleotide", False):
+        return True
+    if not getattr(residue, "one_letter_name", None):
+        return False
+    # An isolated phosphate group is not a modelled nucleotide residue.
+    phosphate_names = {
+        "P",
+        "OP1",
+        "OP2",
+        "OP3",
+        "O1P",
+        "O2P",
+        "O3P",
+        "O5'",
+        "O3'",
+    }
+    return any(atom.name not in phosphate_names for atom in residue.atoms)
+
+
 def calculate_angle_around_axis(
     vector: numpy.ndarray, axis: numpy.ndarray, reference: numpy.ndarray
 ) -> float:
@@ -1363,11 +1389,7 @@ class Quadruplex:
 
         center, normal = geometry
         first_nt = min(tetrad.nucleotides, key=lambda nt: self.global_index[nt])
-        # View the quadruplex from its 5' side: the strand progression points
-        # away from that observer, so reverse it before ordering the columns.
-        # Viewed this way column 2 is counter-clockwise from column 1 (and
-        # column 4 clockwise), matching the Webba da Silva loop-sign rule.
-        normal = -self.__orient_tetrad_normal(0, tetrad, normal, first_nt)
+        normal = self.__orient_tetrad_normal(0, tetrad, normal, first_nt)
 
         reference_point = residue_topology_point(first_nt)
         if reference_point is None:
@@ -1427,19 +1449,19 @@ class Quadruplex:
     def __strand_progression_vector(
         self, tetrad_index: int, tetrad: Tetrad, residue: Residue3D
     ) -> numpy.ndarray | None:
+        stacked = None
         if tetrad_index < len(self.tetrad_pairs):
             stacked = self.tetrad_pairs[tetrad_index].stacked.get(residue)
-            if stacked is not None:
-                return residue_backbone_anchor(stacked) - residue_backbone_anchor(
-                    residue
-                )
-
-        if tetrad_index > 0:
+        if stacked is None and tetrad_index > 0:
             stacked = self.tetrad_pairs[tetrad_index - 1].stacked.get(residue)
-            if stacked is not None:
-                return residue_backbone_anchor(residue) - residue_backbone_anchor(
-                    stacked
-                )
+        if stacked is not None:
+            vector = residue_backbone_anchor(stacked) - residue_backbone_anchor(residue)
+            # A listed stacking partner can be either the 5' or the 3'
+            # neighbour.  Always express progression in the 5'->3' direction:
+            # its sign must not depend on which tetrad was discovered first.
+            if self.global_index[stacked] < self.global_index[residue]:
+                vector = -vector
+            return vector
 
         return self.__local_backbone_direction(residue)
 
@@ -1493,7 +1515,7 @@ class Quadruplex:
             in_between = list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
@@ -2026,7 +2048,7 @@ class Quadruplex:
             in_between = list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
@@ -2060,7 +2082,7 @@ class Quadruplex:
             return list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
