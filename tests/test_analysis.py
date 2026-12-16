@@ -268,6 +268,28 @@ def test_reported_propeller_and_hybrid_signs_follow_5p_column_view():
         ] == [expected_loops] * len(quadruplexes), name
 
 
+def test_8u5j_counts_sugar_phosphate_residue_in_loop():
+    """A modelled nucleotide with an unresolved base still occupies a loop.
+
+    A.U15 has sugar/phosphate atoms but no nucleobase, so rnapolis marks it
+    non-nucleotide. It is nevertheless the middle residue of the UUU loop
+    between G13 and G17 (as DSSR also reports).
+    """
+    cif = handle_input_file("tests/files/8u5j-assembly1.cif.gz")
+    structure3d = rnapolis.parser.read_3d_structure(cif, 1, nucleic_acid_only=False)
+    analysis = eltetrado(
+        rnapolis.annotator.extract_base_interactions(structure3d),
+        structure3d,
+        False,
+    )
+    quadruplex = analysis.helices[0].quadruplexes[0]
+    assert [[nt.full_name for nt in loop.nucleotides] for loop in quadruplex.loops] == [
+        ["A.A10", "A.A11"],
+        ["A.U14", "A.U15", "A.U16"],
+        ["A.U19", "A.A20", "A.U21"],
+    ]
+
+
 def test_tetrad_polarity_inferred_for_non_canonical_tetrads_in_2km3():
     cif = handle_input_file("tests/files/2km3-assembly1.cif.gz")
     structure3d = rnapolis.parser.read_3d_structure(cif, 1, nucleic_acid_only=False)

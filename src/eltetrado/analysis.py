@@ -232,6 +232,32 @@ def normalize_vector(vector: numpy.ndarray) -> numpy.ndarray:
     return vector / norm
 
 
+def is_polymer_nucleotide(residue: Residue3D) -> bool:
+    """Whether a residue is a nucleotide in the polymer chain.
+
+    ``Residue3D.is_nucleotide`` requires a complete nucleobase.  A modelled
+    sugar-phosphate residue with an unresolved base still occupies a position
+    in the chain and must count as a loop/bulge nucleotide (DSSR does so too).
+    """
+    if getattr(residue, "is_nucleotide", False):
+        return True
+    if not getattr(residue, "one_letter_name", None):
+        return False
+    # An isolated phosphate group is not a modelled nucleotide residue.
+    phosphate_names = {
+        "P",
+        "OP1",
+        "OP2",
+        "OP3",
+        "O1P",
+        "O2P",
+        "O3P",
+        "O5'",
+        "O3'",
+    }
+    return any(atom.name not in phosphate_names for atom in residue.atoms)
+
+
 def calculate_angle_around_axis(
     vector: numpy.ndarray, axis: numpy.ndarray, reference: numpy.ndarray
 ) -> float:
@@ -1491,7 +1517,7 @@ class Quadruplex:
             in_between = list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
@@ -2024,7 +2050,7 @@ class Quadruplex:
             in_between = list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
@@ -2058,7 +2084,7 @@ class Quadruplex:
             return list(
                 filter(
                     lambda nt: (
-                        nt.is_nucleotide
+                        is_polymer_nucleotide(nt)
                         and self.global_index[nt_prev]
                         < self.global_index[nt]
                         < self.global_index[nt_cur]
