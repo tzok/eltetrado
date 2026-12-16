@@ -1,6 +1,6 @@
 Chain order: A
 n4-helix with 2 tetrads
-  Oa* II 6b +(lll) quadruplex with 2 tetrads
+  Oa* II 6a -(lll) quadruplex with 2 tetrads
     Tags: chair, quadruplex_duplex
     Handedness: right
     Tetrad polarities: clockwise, anticlockwise
@@ -10,23 +10,23 @@ n4-helix with 2 tetrads
 
     Tracts:
       A.DG1, A.DG2
-      A.DG27, A.DG26
-      A.DG22, A.DG23
       A.DG6, A.DG5
+      A.DG22, A.DG23
+      A.DG27, A.DG26
 
     Strand polarities:
       A.DG1+, A.DG2+
-      A.DG27-, A.DG26-
-      A.DG22+, A.DG23+
       A.DG6-, A.DG5-
+      A.DG22+, A.DG23+
+      A.DG27-, A.DG26-
 
     Path:
-      A1, B1, B4, A4, A3, B3, B2, A2
+      A1, B1, B2, A2, A3, B3, B4, A4
 
     Loops:
-      lateral+ A.DT3, A.DT4
-      lateral+ A.DC7, A.DG8, A.DC9, A.DG10, A.DA11, A.DA12, A.DG13, A.DC14, A.DA15, A.DT16, A.DT17, A.DC18, A.DG19, A.DC20, A.DG21
-      lateral+ A.DT24, A.DT25
+      lateral- A.DT3, A.DT4
+      lateral- A.DC7, A.DG8, A.DC9, A.DG10, A.DA11, A.DA12, A.DG13, A.DC14, A.DA15, A.DT16, A.DT17, A.DC18, A.DG19, A.DC20, A.DG21
+      lateral- A.DT24, A.DT25
 
 GGTTGGCGCGAAGCATTCGCGGGTTGG
 ([..[)...............(]..])

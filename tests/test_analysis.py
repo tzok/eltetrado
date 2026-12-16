@@ -83,19 +83,19 @@ def test_6fc9_path():
         for tract in analysis.helices[0].quadruplexes[0].tracts
     ] == [
         ("A.DG1", "A.DG2"),
-        ("A.DG27", "A.DG26"),
-        ("A.DG22", "A.DG23"),
         ("A.DG6", "A.DG5"),
+        ("A.DG22", "A.DG23"),
+        ("A.DG27", "A.DG26"),
     ]
     assert analysis.helices[0].quadruplexes[0].path == [
         "A1",
         "B1",
-        "B4",
-        "A4",
-        "A3",
-        "B3",
         "B2",
         "A2",
+        "A3",
+        "B3",
+        "B4",
+        "A4",
     ]
 
 
@@ -111,15 +111,15 @@ def test_path_tetrad_letters_follow_5p_order_in_5v3f():
         "A1",
         "B1",
         "C1",
-        "A4",
-        "B4",
-        "C4",
-        "A3",
-        "B3",
-        "C3",
         "A2",
         "B2",
         "C2",
+        "A3",
+        "B3",
+        "C3",
+        "A4",
+        "B4",
+        "C4",
     ]
 
 
@@ -156,7 +156,7 @@ def test_g4composer_export_in_5dea():
     quadruplex = analysis.helices[0].quadruplexes[0]
     entry = generate_g4composer_entry(analysis, quadruplex, "5dea-assembly1")
 
-    assert entry.path == "A1;A4;B4;C4;B1;C1;A2;B2;C2;B3;C3;A3"
+    assert entry.path == "A1;A2;B2;C2;B1;C1;A4;B4;C4;B3;C3;A3"
     assert entry.orient == "A-;B+;C+"
     assert entry.rise == "6.9;-3.5"
     assert entry.twist == "-11.1;-26.8"
@@ -199,9 +199,58 @@ def test_loop_signs_follow_columns_in_1i34():
 
     assert [loop.loop_type.value for loop in quadruplex.loops] == [
         "diagonal",
-        "propeller+",
+        "propeller-",
         "diagonal",
     ]
+
+
+def test_reported_propeller_and_hybrid_signs_follow_5p_column_view():
+    """Regressions reported for the Webba da Silva loop-sign convention.
+
+    With the 5' corner at bottom-right, column 2 is counter-clockwise from
+    column 1, so an ascending 1->2->3->4 path has minus propeller/lateral
+    signs. These structures previously produced the opposite signs.
+    """
+    cases = {
+        "5z8f": (
+            "A1;B1;C1;A2;B2;C2;C3;B3;A3;A4;B4;C4",
+            ["propeller-", "lateral-", "lateral-"],
+        ),
+        **{
+            name: (
+                "A1;B1;C1;A2;B2;C2;A3;B3;C3;A4;B4;C4",
+                ["propeller-", "propeller-", "propeller-"],
+            )
+            for name in (
+                "6h5r",
+                "2lxv",
+                "2le6",
+                "6au4",
+                "5ua3",
+                "6n65",
+                "8vx1",
+                "9i1p",
+            )
+        },
+    }
+    for name, (expected_path, expected_loops) in cases.items():
+        cif = handle_input_file(f"tests/files/{name}-assembly1.cif.gz")
+        structure3d = rnapolis.parser.read_3d_structure(
+            cif, 1, nucleic_acid_only=False
+        )
+        analysis = eltetrado(
+            rnapolis.annotator.extract_base_interactions(structure3d),
+            structure3d,
+            False,
+        )
+        matches = [
+            quadruplex
+            for helix in analysis.helices
+            for quadruplex in helix.quadruplexes
+            if ";".join(quadruplex.path) == expected_path
+        ]
+        assert matches, name
+        assert [loop.loop_type.value for loop in matches[0].loops] == expected_loops
 
 
 def test_tetrad_polarity_inferred_for_non_canonical_tetrads_in_2km3():
@@ -686,10 +735,10 @@ def test_8psi_has_four_loops_and_reentry_snapback():
     quadruplex = analysis.helices[0].quadruplexes[0]
 
     assert [loop.loop_type.value for loop in quadruplex.loops] == [
+        "lateral-",
         "lateral+",
-        "lateral-",
-        "propeller-",
-        "lateral-",
+        "propeller+",
+        "lateral+",
     ]
     assert all(loop.nucleotides for loop in quadruplex.loops)
     assert len(quadruplex.snapbacks) == 1
@@ -713,9 +762,9 @@ def test_7wgw_reports_three_prime_snapback():
     quadruplex = analysis.helices[0].quadruplexes[0]
 
     assert [loop.loop_type.value for loop in quadruplex.loops] == [
-        "propeller-",
-        "propeller-",
-        "propeller-",
+        "propeller+",
+        "propeller+",
+        "propeller+",
     ]
     assert len(quadruplex.snapbacks) == 1
     snapback = quadruplex.snapbacks[0]
@@ -744,7 +793,7 @@ def test_5zev_emits_zero_length_loop():
     assert len(quadruplex.loops) == 4
     zero_length = [loop for loop in quadruplex.loops if not loop.nucleotides]
     assert len(zero_length) == 1
-    assert zero_length[0].loop_type.value == "propeller-"
+    assert zero_length[0].loop_type.value == "propeller+"
     assert len(quadruplex.snapbacks) == 1
     assert quadruplex.snapbacks[0].orientation == SnapbackOrientation.FIVE_PRIME
     assert len(quadruplex.snapbacks[0].nucleotides) == 17
@@ -950,11 +999,11 @@ def test_spurious_reasons_ignores_nan_geometry():
 
 
 def test_g4composer_8tns_matches_expert_canonical():
-    """8TNS is the expert-validated canonical entry: the orient is judged
-    from the H-bond successor cycle direction around the g4 axis (the axis
-    oriented so the first build-order rise is positive), and the consistent
+    """8TNS checks the two g4composer numbering modes.
+
+    Classic numbering follows ElTetrado's 5' view of the tracts; consistent
     numbering starts at the first guanine visited by the chain going
-    clockwise along the same axis. Both modes must keep this output."""
+    clockwise along the g4 axis. Orient and rise/twist are unchanged."""
     cif = handle_input_file("tests/files/8tns-assembly1.cif.gz")
     structure3d = rnapolis.parser.read_3d_structure(cif, 1, nucleic_acid_only=False)
     base_interactions = parse_external_output(
@@ -967,14 +1016,16 @@ def test_g4composer_8tns_matches_expert_canonical():
     classic = generate_g4composer_entry(analysis, quadruplex, "8tns-assembly1")
     assert classic.orient == "A-;B+;C-;D+"
     assert classic.rise == "3.3;6.7;-3.1"
-    assert classic.path == "A1;B1;C1;D1;A2;B2;C2;D2;A3;B3;C3;D3;A4;B4;C4;D4"
+    assert classic.path == "A1;B1;C1;D1;A4;B4;C4;D4;A3;B3;C3;D3;A2;B2;C2;D2"
 
     consistent = generate_g4composer_entry(
         analysis, quadruplex, "8tns-assembly1", G4ComposerMode.CONSISTENT
     )
     assert consistent.orient == "A-;B+;C-;D+"
     assert consistent.twist == "-13.6;-18.1;-38.7"
-    assert consistent.path == classic.path
+    assert consistent.path == (
+        "A1;B1;C1;D1;A2;B2;C2;D2;A3;B3;C3;D3;A4;B4;C4;D4"
+    )
 
 
 def test_g4composer_6ftu_balanced_brackets_and_resolved_gaps():

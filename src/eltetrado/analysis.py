@@ -1363,7 +1363,11 @@ class Quadruplex:
 
         center, normal = geometry
         first_nt = min(tetrad.nucleotides, key=lambda nt: self.global_index[nt])
-        normal = self.__orient_tetrad_normal(0, tetrad, normal, first_nt)
+        # View the quadruplex from its 5' side: the strand progression points
+        # away from that observer, so reverse it before ordering the columns.
+        # Viewed this way column 2 is counter-clockwise from column 1 (and
+        # column 4 clockwise), matching the Webba da Silva loop-sign rule.
+        normal = -self.__orient_tetrad_normal(0, tetrad, normal, first_nt)
 
         reference_point = residue_topology_point(first_nt)
         if reference_point is None:
