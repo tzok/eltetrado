@@ -1455,9 +1455,7 @@ class Quadruplex:
         if stacked is None and tetrad_index > 0:
             stacked = self.tetrad_pairs[tetrad_index - 1].stacked.get(residue)
         if stacked is not None:
-            vector = residue_backbone_anchor(stacked) - residue_backbone_anchor(
-                residue
-            )
+            vector = residue_backbone_anchor(stacked) - residue_backbone_anchor(residue)
             # A listed stacking partner can be either the 5' or the 3'
             # neighbour.  Always express progression in the 5'->3' direction:
             # its sign must not depend on which tetrad was discovered first.
