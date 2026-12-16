@@ -111,15 +111,15 @@ def test_path_tetrad_letters_follow_5p_order_in_5v3f():
         "A1",
         "B1",
         "C1",
-        "A4",
-        "B4",
-        "C4",
-        "A3",
-        "B3",
-        "C3",
         "A2",
         "B2",
         "C2",
+        "A3",
+        "B3",
+        "C3",
+        "A4",
+        "B4",
+        "C4",
     ]
 
 
@@ -156,7 +156,7 @@ def test_g4composer_export_in_5dea():
     quadruplex = analysis.helices[0].quadruplexes[0]
     entry = generate_g4composer_entry(analysis, quadruplex, "5dea-assembly1")
 
-    assert entry.path == "A1;A4;B4;C4;B1;C1;A2;B2;C2;B3;C3;A3"
+    assert entry.path == "A1;A2;B2;C2;B1;C1;A4;B4;C4;B3;C3;A3"
     assert entry.orient == "A-;B+;C+"
     assert entry.rise == "6.9;-3.5"
     assert entry.twist == "-11.1;-26.8"
@@ -244,14 +244,20 @@ def test_reported_propeller_and_hybrid_signs_follow_5p_column_view():
             structure3d,
             False,
         )
-        matches = [
+        quadruplexes = [
             quadruplex
             for helix in analysis.helices
             for quadruplex in helix.quadruplexes
-            if ";".join(quadruplex.path) == expected_path
         ]
-        assert matches, name
-        assert [loop.loop_type.value for loop in matches[0].loops] == expected_loops
+        assert any(
+            ";".join(quadruplex.path) == expected_path for quadruplex in quadruplexes
+        ), name
+        # Every copy of the fold must agree; a mirrored duplicate must not
+        # flip the loop signs.
+        assert [
+            [loop.loop_type.value for loop in quadruplex.loops]
+            for quadruplex in quadruplexes
+        ] == [expected_loops] * len(quadruplexes), name
 
 
 def test_tetrad_polarity_inferred_for_non_canonical_tetrads_in_2km3():
@@ -736,10 +742,10 @@ def test_8psi_has_four_loops_and_reentry_snapback():
     quadruplex = analysis.helices[0].quadruplexes[0]
 
     assert [loop.loop_type.value for loop in quadruplex.loops] == [
+        "lateral-",
         "lateral+",
-        "lateral-",
-        "propeller-",
-        "lateral-",
+        "propeller+",
+        "lateral+",
     ]
     assert all(loop.nucleotides for loop in quadruplex.loops)
     assert len(quadruplex.snapbacks) == 1
@@ -794,7 +800,7 @@ def test_5zev_emits_zero_length_loop():
     assert len(quadruplex.loops) == 4
     zero_length = [loop for loop in quadruplex.loops if not loop.nucleotides]
     assert len(zero_length) == 1
-    assert zero_length[0].loop_type.value == "propeller-"
+    assert zero_length[0].loop_type.value == "propeller+"
     assert len(quadruplex.snapbacks) == 1
     assert quadruplex.snapbacks[0].orientation == SnapbackOrientation.FIVE_PRIME
     assert len(quadruplex.snapbacks[0].nucleotides) == 17
@@ -1017,14 +1023,14 @@ def test_g4composer_8tns_matches_expert_canonical():
     classic = generate_g4composer_entry(analysis, quadruplex, "8tns-assembly1")
     assert classic.orient == "A-;B+;C-;D+"
     assert classic.rise == "3.3;6.7;-3.1"
-    assert classic.path == "A1;B1;C1;D1;A2;B2;C2;D2;A3;B3;C3;D3;A4;B4;C4;D4"
+    assert classic.path == "A1;B1;C1;D1;A4;B4;C4;D4;A3;B3;C3;D3;A2;B2;C2;D2"
 
     consistent = generate_g4composer_entry(
         analysis, quadruplex, "8tns-assembly1", G4ComposerMode.CONSISTENT
     )
     assert consistent.orient == "A-;B+;C-;D+"
     assert consistent.twist == "-13.6;-18.1;-38.7"
-    assert consistent.path == classic.path
+    assert consistent.path == "A1;B1;C1;D1;A2;B2;C2;D2;A3;B3;C3;D3;A4;B4;C4;D4"
 
 
 def test_g4composer_6ftu_balanced_brackets_and_resolved_gaps():

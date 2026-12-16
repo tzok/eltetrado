@@ -1423,19 +1423,21 @@ class Quadruplex:
     def __strand_progression_vector(
         self, tetrad_index: int, tetrad: Tetrad, residue: Residue3D
     ) -> numpy.ndarray | None:
+        stacked = None
         if tetrad_index < len(self.tetrad_pairs):
             stacked = self.tetrad_pairs[tetrad_index].stacked.get(residue)
-            if stacked is not None:
-                return residue_backbone_anchor(stacked) - residue_backbone_anchor(
-                    residue
-                )
-
-        if tetrad_index > 0:
+        if stacked is None and tetrad_index > 0:
             stacked = self.tetrad_pairs[tetrad_index - 1].stacked.get(residue)
-            if stacked is not None:
-                return residue_backbone_anchor(residue) - residue_backbone_anchor(
-                    stacked
-                )
+        if stacked is not None:
+            vector = residue_backbone_anchor(stacked) - residue_backbone_anchor(
+                residue
+            )
+            # A listed stacking partner can be either the 5' or the 3'
+            # neighbour.  Always express progression in the 5'->3' direction:
+            # its sign must not depend on which tetrad was discovered first.
+            if self.global_index[stacked] < self.global_index[residue]:
+                vector = -vector
+            return vector
 
         return self.__local_backbone_direction(residue)
 

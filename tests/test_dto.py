@@ -212,15 +212,15 @@ def test_serialized_path_tetrad_letters_follow_5p_order_in_5v3f():
         "A1",
         "B1",
         "C1",
-        "A4",
-        "B4",
-        "C4",
-        "A3",
-        "B3",
-        "C3",
         "A2",
         "B2",
         "C2",
+        "A3",
+        "B3",
+        "C3",
+        "A4",
+        "B4",
+        "C4",
     ]
 
 
