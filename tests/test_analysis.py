@@ -217,6 +217,14 @@ def test_reported_propeller_and_hybrid_signs_follow_5p_column_view():
             "A1;B1;C1;A2;B2;C2;C3;B3;A3;A4;B4;C4",
             ["propeller-", "lateral-", "lateral-"],
         ),
+        "5ew1": (
+            "A1;B1;B4;A4;A3;B3;B2;A2",
+            ["lateral+", "lateral+", "lateral+"],
+        ),
+        "9uk6": (
+            "A1;B1;C1;D1;A2;B2;C2;D2;A3;B3;C3;D3;A4;B4;C4;D4",
+            ["propeller-", "propeller-", "propeller-"],
+        ),
         **{
             name: (
                 "A1;B1;C1;A2;B2;C2;A3;B3;C3;A4;B4;C4",
