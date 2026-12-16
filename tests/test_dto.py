@@ -6,6 +6,18 @@ from eltetrado.cli import handle_input_file, read_secondary_structure_from_dssr
 from eltetrado.dto import convert_nucleotides, convert_tetrads, generate_dto
 
 
+def test_generate_dto_with_incomplete_nucleotide_in_loop():
+    cif = handle_input_file("tests/files/8u5j-assembly1.cif.gz")
+    structure3d = rnapolis.parser.read_3d_structure(cif, 1, nucleic_acid_only=False)
+    analysis = eltetrado(
+        rnapolis.annotator.extract_base_interactions(structure3d), structure3d, False
+    )
+    dto = generate_dto(analysis)
+    assert len(dto.quadruplexDotBracket.loop) == len(
+        dto.quadruplexDotBracket.sequence
+    )
+
+
 def test_convert_nucleotides():
     """
     Load structure in nucleic_acid_only=False mode, but still do not serialize non-nucleotides in convert_nucleotides()
